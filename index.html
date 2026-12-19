@@ -37,6 +37,7 @@
         <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 9V6a3 3 0 0 1 6 0v3M9 15h6"/></symbol>
         <symbol id="i-child" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol>
         <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
     </svg>
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
@@ -292,6 +293,10 @@
         </section>
     </main>
 
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang">
+        <svg class="ico" aria-hidden="true"><use href="#i-up"/></svg>
+    </button>
+
     <nav class="mobile-bar" aria-label="Liên hệ nhanh">
         <a href="#dang-ky" class="mb-call">Đăng ký học</a>
         <a href="tel:0397541433" class="mb-tel" aria-label="Gọi Cô Thảo"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></a>
@@ -303,6 +308,7 @@
             <script>document.write(new Date().getFullYear())</script> Lớp Tiền Tiểu Học Cô Thảo.
         </p>
     </footer>
+    <script src="main.js" defer></script>
     <script src="register.js" defer></script>
 </body>
 
