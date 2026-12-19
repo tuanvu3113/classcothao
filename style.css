@@ -724,8 +724,6 @@ html { scroll-behavior: smooth; }
 .fab-text { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.2px; }
 
 .fab-top {
-    width: 44px;
-    height: 44px;
     background: #fff;
     color: var(--dark);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
@@ -734,7 +732,6 @@ html { scroll-behavior: smooth; }
     transform: translateY(10px);
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.2s;
 }
-.fab-top .ico { width: 20px; height: 20px; }
 .fab-top.show { opacity: 1; visibility: visible; transform: none; }
 .fab-top.show:hover { transform: translateY(-3px); }
 
@@ -742,7 +739,6 @@ html { scroll-behavior: smooth; }
     /* nằm trên thanh "Đăng ký học" cố định */
     .float-actions { right: 1rem; bottom: calc(84px + env(safe-area-inset-bottom)); gap: 0.6rem; }
     .fab { width: 50px; height: 50px; }
-    .fab-top { width: 42px; height: 42px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
