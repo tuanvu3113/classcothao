@@ -293,7 +293,7 @@
         </section>
     </main>
 
-    <!-- Nút nổi: lên đầu trang (hiện khi cuộn) + Zalo + Gọi (luôn hiện) -->
+    <!-- Nút nổi: lên đầu trang (hiện khi cuộn) + Zalo + Gọi (luôn hiện, chỉ trên PC; mobile dùng thanh dưới đáy) -->
     <div class="float-actions">
         <button type="button" class="fab fab-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang">
             <svg class="ico" aria-hidden="true"><use href="#i-up"/></svg>
@@ -307,8 +307,11 @@
         </a>
     </div>
 
-    <nav class="mobile-bar" aria-label="Đăng ký nhanh">
-        <a href="#dang-ky" class="mb-call">Đăng ký học cho bé</a>
+    <!-- Chỉ hiện trên mobile -->
+    <nav class="mobile-bar" aria-label="Liên hệ nhanh">
+        <a href="#dang-ky" class="mb-call">Đăng ký học</a>
+        <a href="tel:0397541433" class="mb-tel" aria-label="Gọi Cô Thảo"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></a>
+        <a href="https://zalo.me/0397541433" class="mb-zalo" target="_blank" rel="noopener noreferrer">Zalo</a>
     </nav>
 
     <footer class="footer">

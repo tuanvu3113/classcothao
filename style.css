@@ -532,7 +532,7 @@ body {
     body { padding-bottom: 72px; }
     .mobile-bar {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: 2fr auto 1fr;
         gap: 0.6rem;
         position: fixed;
         left: 0;
@@ -554,6 +554,9 @@ body {
         text-decoration: none;
     }
     .mb-call { background: var(--primary); }
+    .mb-zalo { background: #0068FF; }
+    .mb-tel { background: var(--secondary); display: flex; align-items: center; justify-content: center; padding: 0.8rem 1rem !important; }
+    .mb-tel .ico { width: 22px; height: 22px; }
 }
 
 @media (max-width: 480px) {
@@ -736,9 +739,10 @@ html { scroll-behavior: smooth; }
 .fab-top.show:hover { transform: translateY(-3px); }
 
 @media (max-width: 768px) {
-    /* nằm trên thanh "Đăng ký học" cố định */
-    .float-actions { right: 1rem; bottom: calc(84px + env(safe-area-inset-bottom)); gap: 0.6rem; }
-    .fab { width: 50px; height: 50px; }
+    /* Mobile: Gọi & Zalo đã có trên thanh dưới đáy -> chỉ giữ nút lên đầu trang, nằm trên thanh */
+    .float-actions { right: 1rem; bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .fab-zalo, .fab-call { display: none; }
+    .fab { width: 46px; height: 46px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
