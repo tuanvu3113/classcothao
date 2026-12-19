@@ -10,14 +10,14 @@ Trang tĩnh thuần HTML/CSS/JS, không cần build, không phụ thuộc thư v
 - Thời gian học, điểm khác biệt, thông tin liên hệ (gọi điện, Zalo, Google Maps)
 - Chương trình học, học phí & ưu đãi, quy trình đăng ký 3 bước
 - Form đăng ký học + hỏi đáp
-- Thanh liên hệ cố định trên mobile (Đăng ký, Gọi, Zalo), nút lên đầu trang
+- Nút nổi góc phải: Gọi, Zalo (luôn hiện) và lên đầu trang (hiện khi cuộn); thanh "Đăng ký học" cố định trên mobile
 
 ## Cấu trúc
 
 ```
 index.html            Nội dung trang + bộ icon SVG
 style.css             Giao diện (responsive, mobile-first breakpoints 992/768/480px)
-main.js               Nút lên đầu trang
+main.js               Nút lên đầu trang (nút nổi)
 register.js           Xử lý form phía trình duyệt
 favicon.svg
 apps-script/

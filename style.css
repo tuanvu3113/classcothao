@@ -532,7 +532,7 @@ body {
     body { padding-bottom: 72px; }
     .mobile-bar {
         display: grid;
-        grid-template-columns: 2fr auto 1fr;
+        grid-template-columns: 1fr;
         gap: 0.6rem;
         position: fixed;
         left: 0;
@@ -554,8 +554,6 @@ body {
         text-decoration: none;
     }
     .mb-call { background: var(--primary); }
-    .mb-zalo { background: #0068FF; }
-    .mb-tel { background: var(--secondary); padding: 0.8rem 1rem !important; }
 }
 
 @media (max-width: 480px) {
@@ -672,44 +670,83 @@ html { scroll-behavior: smooth; }
     justify-content: center;
 }
 
-.mb-tel { display: flex; align-items: center; justify-content: center; }
-.mb-tel .ico { width: 22px; height: 22px; }
 
 .captcha:empty { display: none; }
 
-/* ===== Nút lên đầu trang ===== */
-.back-to-top {
+/* ===== Nút nổi: lên đầu trang + Zalo + Gọi ===== */
+.float-actions {
     position: fixed;
     right: 1.5rem;
     bottom: 1.5rem;
-    width: 48px;
-    height: 48px;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.fab {
+    width: 54px;
+    height: 54px;
     border: 0;
     border-radius: 50%;
-    background: var(--secondary);
-    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #fff;
+    text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(78, 205, 196, 0.45);
-    z-index: 11;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.fab .ico { width: 24px; height: 24px; }
+.fab:hover { transform: translateY(-3px); }
+.fab:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.fab-call { background: var(--primary); box-shadow: 0 8px 20px rgba(255, 107, 107, 0.45); position: relative; }
+.fab-call:hover { background: var(--primary-dark); }
+/* vòng sóng nhẹ thu hút chú ý */
+.fab-call::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    animation: fab-pulse 2s ease-out infinite;
+    pointer-events: none;
+}
+@keyframes fab-pulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.6); opacity: 0; }
+}
+
+.fab-zalo { background: #0068FF; box-shadow: 0 8px 20px rgba(0, 104, 255, 0.35); }
+.fab-zalo:hover { background: #0055D4; }
+.fab-text { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.2px; }
+
+.fab-top {
+    width: 44px;
+    height: 44px;
+    background: #fff;
+    color: var(--dark);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(12px);
+    transform: translateY(10px);
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.2s;
 }
-.back-to-top .ico { width: 22px; height: 22px; }
-.back-to-top.show { opacity: 1; visibility: visible; transform: none; }
-.back-to-top:hover { background: #3BB8AF; }
-.back-to-top:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fab-top .ico { width: 20px; height: 20px; }
+.fab-top.show { opacity: 1; visibility: visible; transform: none; }
+.fab-top.show:hover { transform: translateY(-3px); }
 
 @media (max-width: 768px) {
-    /* nằm trên thanh liên hệ cố định */
-    .back-to-top { right: 1rem; bottom: calc(80px + env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+    /* nằm trên thanh "Đăng ký học" cố định */
+    .float-actions { right: 1rem; bottom: calc(84px + env(safe-area-inset-bottom)); gap: 0.6rem; }
+    .fab { width: 50px; height: 50px; }
+    .fab-top { width: 42px; height: 42px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .back-to-top { transition: none; }
+    .fab, .fab-top { transition: none; }
+    .fab-call::before { animation: none; display: none; }
 }
