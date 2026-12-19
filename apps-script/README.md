@@ -30,7 +30,7 @@ Trong Apps Script: **Cài đặt dự án (⚙) → Thuộc tính tập lệnh**
 | Thuộc tính | Giá trị |
 |---|---|
 | `RECAPTCHA_SECRET` | Secret key |
-| `ALLOWED_HOSTNAME` | Tên miền trang, VD `classcothao.vn` (không bắt buộc, khuyến nghị) |
+| `ALLOWED_HOSTNAME` | Tên miền trang, VD `classcothao.vn`; nhiều tên cách nhau dấu phẩy, VD `classcothao.vn,localhost` (không bắt buộc, khuyến nghị) |
 
 > Không ghi Secret key vào code hay commit lên Git.
 
@@ -66,3 +66,16 @@ Luôn là HTTP 200, kết quả trong JSON:
 | `error` | Lỗi server |
 
 Trình duyệt gửi `Content-Type: text/plain` để tránh CORS preflight (Apps Script không hỗ trợ `OPTIONS`).
+
+## Sửa lỗi "Xác minh chưa thành công"
+
+Thông báo lỗi trên form kèm **mã lỗi** (cũng ghi trong Apps Script → **Lần thực thi**):
+
+| Mã | Nguyên nhân | Cách sửa |
+|---|---|---|
+| `invalid-input-secret` | Secret key sai hoặc không cùng cặp với site key | Dán lại đúng **Secret key** (không phải site key) vào `RECAPTCHA_SECRET` |
+| `hostname-mismatch:<tên>` | Trang đang mở ở tên miền `<tên>` khác `ALLOWED_HOSTNAME` | Thêm `<tên>` vào `ALLOWED_HOSTNAME` (cách nhau dấu phẩy) hoặc xóa thuộc tính này |
+| `timeout-or-duplicate` | Token hết hạn (>2 phút) hoặc đã dùng | Tích lại captcha rồi gửi ngay |
+| `invalid-input-response` | Token không hợp lệ | Tải lại trang, thử lại |
+
+Sau khi sửa `Code.gs`: **Triển khai → Quản lý triển khai → ✏ → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
