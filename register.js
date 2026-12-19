@@ -96,12 +96,6 @@
         e.preventDefault();
         if (submitBtn.disabled) return;
 
-        // 1. Honeypot & tốc độ điền: bot thường điền mọi ô và gửi tức thì
-        if (form.elements.website.value !== '' || Date.now() - openedAt < MIN_FILL_MS) {
-            showStatus('ok', 'Cảm ơn anh/chị! Cô Thảo sẽ liên hệ sớm.'); // không báo lỗi cho bot
-            return;
-        }
-
         var data = {
             child_name: cleanName(form.elements.child_name.value),
             birth_year: form.elements.birth_year.value,
@@ -113,6 +107,16 @@
 
         if (!validate(data)) {
             showStatus('err', 'Vui lòng kiểm tra lại các ô được đánh dấu.');
+            return;
+        }
+
+        // 1. Chống bot – chỉ xét SAU khi dữ liệu đã hợp lệ, để người thật luôn thấy đúng lỗi
+        if (form.elements.website.value !== '') {
+            showStatus('ok', 'Cảm ơn anh/chị! Cô Thảo sẽ liên hệ sớm.'); // honeypot: không báo lỗi cho bot
+            return;
+        }
+        if (Date.now() - openedAt < MIN_FILL_MS) {
+            showStatus('warn', 'Anh/chị vui lòng kiểm tra lại thông tin rồi bấm Gửi lần nữa.');
             return;
         }
 
