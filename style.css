@@ -722,6 +722,9 @@ html { scroll-behavior: smooth; }
     100% { transform: scale(1.6); opacity: 0; }
 }
 
+.fab-reg { background: var(--accent); color: var(--dark); box-shadow: 0 8px 20px rgba(225, 177, 44, 0.45); }
+.fab-reg:hover { background: #FFD93D; }
+
 .fab-zalo { background: #0068FF; box-shadow: 0 8px 20px rgba(0, 104, 255, 0.35); }
 .fab-zalo:hover { background: #0055D4; }
 .fab-text { font-weight: 900; font-size: 0.95rem; letter-spacing: 0.2px; }
@@ -741,7 +744,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 768px) {
     /* Mobile: Gọi & Zalo đã có trên thanh dưới đáy -> chỉ giữ nút lên đầu trang, nằm trên thanh */
     .float-actions { right: 1rem; bottom: calc(84px + env(safe-area-inset-bottom)); }
-    .fab-zalo, .fab-call { display: none; }
+    .fab-reg, .fab-zalo, .fab-call { display: none; }
     .fab { width: 46px; height: 46px; }
 }
 

@@ -10,7 +10,7 @@ Trang tĩnh thuần HTML/CSS/JS, không cần build, không phụ thuộc thư v
 - Thời gian học, điểm khác biệt, thông tin liên hệ (gọi điện, Zalo, Google Maps)
 - Chương trình học, học phí & ưu đãi, quy trình đăng ký 3 bước
 - Form đăng ký học + hỏi đáp
-- PC: nút nổi góc phải gồm Gọi, Zalo (luôn hiện) và lên đầu trang (hiện khi cuộn)
+- PC: nút nổi góc phải gồm Đăng ký, Zalo, Gọi (luôn hiện) và lên đầu trang (hiện khi cuộn)
 - Mobile: thanh cố định dưới đáy (Đăng ký học, Gọi, Zalo) + nút lên đầu trang
 
 ## Cấu trúc
