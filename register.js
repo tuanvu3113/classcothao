@@ -4,7 +4,7 @@
  * LƯU Ý BẢO MẬT: mọi kiểm tra ở đây chỉ để cải thiện trải nghiệm và chặn
  * bot đơn giản. Việc "mỗi SĐT + tên bé chỉ đăng ký 1 lần", chống spam và
  * chống tấn công PHẢI được thực thi lại ở server (UNIQUE key, rate-limit,
- * captcha, prepared statements). Không tin dữ liệu từ client.
+ * captcha). Backend: apps-script/Code.gs (Google Sheet). Không tin dữ liệu từ client.
  */
 (function () {
     'use strict';
@@ -15,6 +15,20 @@
     var statusBox = document.getElementById('form-status');
     var submitBtn = document.getElementById('submit-btn');
     var ENDPOINT = form.getAttribute('data-endpoint') || '';
+    var SITEKEY = form.getAttribute('data-recaptcha-sitekey') || '';
+    var captchaId = null;
+
+    // Google reCAPTCHA v2 (tùy chọn): chỉ tải khi đã cấu hình site key
+    if (SITEKEY) {
+        window.onRecaptchaLoad = function () {
+            captchaId = window.grecaptcha.render('captcha', { sitekey: SITEKEY });
+        };
+        var rc = document.createElement('script');
+        rc.src = 'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit&hl=vi';
+        rc.async = true;
+        rc.defer = true;
+        document.head.appendChild(rc);
+    }
     var STORAGE_KEY = 'ctt_registered_v1';
     var COOLDOWN_MS = 60 * 1000;      // tối thiểu 60s giữa 2 lần gửi
     var MIN_FILL_MS = 4 * 1000;       // điền form nhanh hơn 4s => nghi bot
@@ -138,25 +152,60 @@
             return;
         }
 
+        var captchaToken = '';
+        if (SITEKEY) {
+            captchaToken = (window.grecaptcha && captchaId !== null) ? window.grecaptcha.getResponse(captchaId) : '';
+            if (!captchaToken) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Gửi đăng ký';
+                showStatus('err', 'Vui lòng tích vào ô "Tôi không phải người máy".');
+                return;
+            }
+        }
+
+        var ctrl = ('AbortController' in window) ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+
+        // Google Apps Script không hỗ trợ CORS preflight => gửi text/plain (simple request).
+        // Server vẫn parse JSON và luôn trả HTTP 200 kèm { status }.
         fetch(ENDPOINT, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
+            signal: ctrl ? ctrl.signal : undefined,
             body: JSON.stringify({
                 child_name: data.child_name,
                 birth_year: data.birth_year,
                 parent_name: data.parent_name,
                 phone: data.phone,
                 note: data.note,
-                website: form.elements.website.value
+                website: form.elements.website.value,
+                captcha: captchaToken
             })
         }).then(function (res) {
-            if (res.status === 201 || res.ok) return done('ok', 'Đăng ký thành công! Cô Thảo sẽ liên hệ anh/chị qua SĐT/Zalo sớm nhất.', true);
-            if (res.status === 409) return done('warn', 'Bé ' + data.child_name + ' với SĐT này đã được đăng ký trước đó.', true);
-            if (res.status === 429) return done('warn', 'Anh/chị gửi quá nhiều lần. Vui lòng thử lại sau ít phút.', false);
-            done('err', 'Có lỗi xảy ra. Anh/chị vui lòng gọi hoặc nhắn Zalo cho cô: 0397 541 433.', false);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }).then(function (out) {
+            switch (out && out.status) {
+                case 'created':
+                    return done('ok', 'Đăng ký thành công! Cô Thảo sẽ liên hệ anh/chị qua SĐT/Zalo ' + data.phone + ' sớm nhất.', true);
+                case 'duplicate':
+                    return done('warn', 'Bé ' + data.child_name + ' với SĐT ' + data.phone + ' đã được đăng ký trước đó. Cô Thảo sẽ liên hệ anh/chị sớm ạ.', true);
+                case 'rate_limited':
+                    return done('warn', 'Anh/chị vừa gửi đăng ký. Vui lòng thử lại sau ít phút.', false);
+                case 'invalid':
+                    (out.fields || []).forEach(function (f) { setError(f, 'Thông tin chưa hợp lệ.'); });
+                    return done('err', (out.fields || []).indexOf('captcha') !== -1
+                        ? 'Xác minh chưa thành công, vui lòng thử lại.'
+                        : 'Vui lòng kiểm tra lại các ô được đánh dấu.', false);
+                default:
+                    return done('err', 'Có lỗi xảy ra. Anh/chị vui lòng gọi hoặc nhắn Zalo cho cô: 0397 541 433.', false);
+            }
         }).catch(function () {
             done('err', 'Không gửi được do lỗi kết nối. Anh/chị vui lòng gọi hoặc nhắn Zalo cho cô: 0397 541 433.', false);
+        }).then(function () {
+            clearTimeout(timer);
+            if (SITEKEY && window.grecaptcha && captchaId !== null) window.grecaptcha.reset(captchaId);
         });
     });
 })();

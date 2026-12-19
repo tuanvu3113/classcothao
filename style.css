@@ -674,3 +674,5 @@ html { scroll-behavior: smooth; }
 
 .mb-tel { display: flex; align-items: center; justify-content: center; }
 .mb-tel .ico { width: 22px; height: 22px; }
+
+.captcha:empty { display: none; }
