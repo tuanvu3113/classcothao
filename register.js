@@ -29,7 +29,7 @@
         rc.defer = true;
         document.head.appendChild(rc);
     }
-    var STORAGE_KEY = 'ctt_registered_v1';
+    var STORAGE_KEY = 'ctt_last_submit_v2';
     var COOLDOWN_MS = 60 * 1000;      // tối thiểu 60s giữa 2 lần gửi
     var MIN_FILL_MS = 4 * 1000;       // điền form nhanh hơn 4s => nghi bot
     var openedAt = Date.now();
@@ -48,19 +48,14 @@
         return String(v).replace(/\s+/g, ' ').trim();
     }
 
-    // Khóa so trùng: bỏ dấu, chữ thường, gộp khoảng trắng ("Nguyễn  Minh An" == "nguyen minh an")
-    function nameKey(v) {
-        return cleanName(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    // Chỉ lưu thời điểm gửi gần nhất (chống bấm dồn). Việc chặn trùng SĐT + tên bé
+    // do server (Google Sheet) quyết định, để xóa dòng trên Sheet là đăng ký lại được.
+    function lastSubmit() {
+        try { return Number(localStorage.getItem(STORAGE_KEY)) || 0; } catch (e) { return 0; }
     }
 
-    function readStore() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { keys: [], last: 0 }; }
-        catch (e) { return { keys: [], last: 0 }; }
-    }
-
-    function writeStore(st) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) { /* private mode */ }
+    function markSubmit() {
+        try { localStorage.setItem(STORAGE_KEY, String(Date.now())); } catch (e) { /* private mode */ }
     }
 
     function setError(name, msg) {
@@ -120,14 +115,8 @@
             return;
         }
 
-        // 2. Chặn trùng & gửi dồn trên cùng thiết bị (server vẫn phải kiểm tra lại)
-        var st = readStore();
-        var key = data.phone + '|' + nameKey(data.child_name);
-        if (st.keys.indexOf(key) !== -1) {
-            showStatus('warn', 'Bé ' + data.child_name + ' với SĐT ' + data.phone + ' đã được đăng ký. Cô Thảo sẽ liên hệ anh/chị sớm ạ.');
-            return;
-        }
-        var wait = st.last + COOLDOWN_MS - Date.now();
+        // 2. Chống bấm gửi dồn trên cùng thiết bị
+        var wait = lastSubmit() + COOLDOWN_MS - Date.now();
         if (wait > 0) {
             showStatus('warn', 'Anh/chị vừa gửi đăng ký. Vui lòng đợi ' + Math.ceil(wait / 1000) + ' giây rồi thử lại.');
             return;
@@ -138,9 +127,7 @@
 
         function done(type, msg, saved) {
             if (saved) {
-                st.keys.push(key);
-                st.last = Date.now();
-                writeStore(st);
+                markSubmit();
                 form.reset();
             }
             submitBtn.disabled = false;
