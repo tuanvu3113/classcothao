@@ -75,9 +75,10 @@ function doPost(e) {
     if (cache.get(phoneKey)) return json_({ status: 'rate_limited' });
 
     // Captcha (nếu đã cấu hình secret)
-    var secret = PropertiesService.getScriptProperties().getProperty('RECAPTCHA_SECRET');
-    if (secret && !verifyRecaptcha_(secret, str_(body.captcha))) {
-      return json_({ status: 'invalid', fields: ['captcha'] });
+    var secret = (PropertiesService.getScriptProperties().getProperty('RECAPTCHA_SECRET') || '').trim();
+    if (secret) {
+      var reason = verifyRecaptcha_(secret, str_(body.captcha));
+      if (reason) return json_({ status: 'invalid', fields: ['captcha'], reason: reason });
     }
     cache.put(phoneKey, '1', CONFIG.PHONE_COOLDOWN_SEC);
 
@@ -166,8 +167,14 @@ function safe_(v) {
   return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
 }
 
+/**
+ * Xác minh token với Google. Trả về '' nếu hợp lệ, ngược lại là mã lý do
+ * (an toàn để trả về client, giúp chẩn đoán; không chứa secret).
+ * Chi tiết cũng được ghi vào Apps Script → Lần thực thi (Executions).
+ */
 function verifyRecaptcha_(secret, token) {
-  if (!token || token.length > 4096) return false;
+  if (!token) return 'missing-token';
+  if (token.length > 4096) return 'bad-token';
   try {
     var res = UrlFetchApp.fetch('https://www.google.com/recaptcha/api/siteverify', {
       method: 'post',
@@ -175,14 +182,30 @@ function verifyRecaptcha_(secret, token) {
       muteHttpExceptions: true
     });
     var out = JSON.parse(res.getContentText());
-    if (out.success !== true) return false;
-    // Chỉ chấp nhận token sinh ra từ đúng tên miền của trang (nếu đã cấu hình ALLOWED_HOSTNAME)
-    var host = PropertiesService.getScriptProperties().getProperty('ALLOWED_HOSTNAME');
-    return !host || out.hostname === host;
+    if (out.success !== true) {
+      var codes = (out['error-codes'] || []).join(',') || 'unknown';
+      console.warn('reCAPTCHA fail: ' + codes);
+      return codes;   // VD: invalid-input-secret, invalid-input-response, timeout-or-duplicate
+    }
+    // Chỉ chấp nhận token sinh ra từ đúng tên miền (ALLOWED_HOSTNAME, có thể nhiều tên, cách nhau dấu phẩy)
+    var allowed = (PropertiesService.getScriptProperties().getProperty('ALLOWED_HOSTNAME') || '')
+      .split(',').map(normHost_).filter(String);
+    var got = normHost_(out.hostname);
+    if (allowed.length && allowed.indexOf(got) === -1) {
+      console.warn('reCAPTCHA hostname mismatch: got "' + got + '", allowed "' + allowed.join(',') + '"');
+      return 'hostname-mismatch:' + got;
+    }
+    return '';
   } catch (err) {
     console.error(err);
-    return false;
+    return 'verify-error';
   }
+}
+
+/** "https://www.ABC.vn/" -> "abc.vn" */
+function normHost_(h) {
+  return String(h || '').trim().toLowerCase()
+    .replace(/^[a-z]+:\/\//, '').replace(/[\/:].*$/, '').replace(/^www\./, '');
 }
 
 function notify_(d) {

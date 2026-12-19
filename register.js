@@ -194,9 +194,10 @@
                 case 'rate_limited':
                     return done('warn', 'Anh/chị vừa gửi đăng ký. Vui lòng thử lại sau ít phút.', false);
                 case 'invalid':
+                    if (out.reason && window.console) console.warn('Đăng ký bị từ chối:', out.reason);
                     (out.fields || []).forEach(function (f) { setError(f, 'Thông tin chưa hợp lệ.'); });
                     return done('err', (out.fields || []).indexOf('captcha') !== -1
-                        ? 'Xác minh chưa thành công, vui lòng thử lại.'
+                        ? 'Xác minh chưa thành công, vui lòng thử lại.' + (out.reason ? ' (mã: ' + out.reason + ')' : '')
                         : 'Vui lòng kiểm tra lại các ô được đánh dấu.', false);
                 default:
                     return done('err', 'Có lỗi xảy ra. Anh/chị vui lòng gọi hoặc nhắn Zalo cho cô: 0397 541 433.', false);
